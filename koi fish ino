@@ -1,0 +1,60 @@
+#include <Servo.h>
+
+Servo servo1;
+
+int servo1Pin = 10;
+
+int lightPin = A0;
+int lightValue;
+int lightThreshold = 400;
+
+int centerAngle = 90;
+int angleOffset = 0;
+int step = 1;
+bool swim = true;
+
+unsigned long lastMoveTime = 0;
+int moveInterval = 15;
+
+void setup() {
+  Serial.begin(9600);
+  servo1.attach(servo1Pin);
+  servo1.write(centerAngle);
+}
+
+void loop() {
+
+  lightValue = analogRead(lightPin);
+  Serial.println(lightValue);
+
+  int maxOffset;
+
+  // Dark → 90° total movement
+  if (lightValue < lightThreshold) {
+    maxOffset = 45;
+  }
+  // Bright → 45° total movement
+  else {
+    maxOffset = 22;
+  }
+
+  if (millis() - lastMoveTime >= moveInterval) {
+    lastMoveTime = millis();
+
+    if (swim) {
+      angleOffset += step;
+      if (angleOffset >= maxOffset) {
+        angleOffset = maxOffset;
+        swim = false;
+      }
+    } else {
+      angleOffset -= step;
+      if (angleOffset <= -maxOffset) {
+        angleOffset = -maxOffset;
+        swim = true;
+      }
+    }
+
+    servo1.write(centerAngle + angleOffset);
+  }
+}
